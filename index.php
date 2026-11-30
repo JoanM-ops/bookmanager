@@ -1,55 +1,118 @@
 <?php
 require_once __DIR__ . '/config/database.php';
-
-$basePath = '.';
-$paginaActual = 'inicio';
+require_once __DIR__ . '/models/Tienda.php';
+require_once __DIR__ . '/models/Titulo.php';
+require_once __DIR__ . '/models/Autor.php';
 
 $database = new Database();
 $db = $database->getConnection();
 
-$stmtTiendas = $db->prepare("SELECT COUNT(*) AS total FROM tiendas");
-$stmtTiendas->execute();
-$totalTiendas = (int) $stmtTiendas->fetch()['total'];
+$tiendaModel = new Tienda($db);
+$tituloModel = new Titulo($db);
+$autorModel  = new Autor($db);
 
-$stmtTitulos = $db->prepare("SELECT COUNT(*) AS total FROM titulos");
-$stmtTitulos->execute();
-$totalTitulos = (int) $stmtTitulos->fetch()['total'];
+$modulo = $_GET['modulo'] ?? 'dashboard';
+$accion = $_GET['accion'] ?? 'listar';
+$id     = $_GET['id'] ?? null;
+$error  = '';
 
-require_once __DIR__ . '/includes/header.php';
-?>
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        if ($modulo === 'tiendas') {
+            if ($accion === 'crear') {
+                $tiendaModel->crear($_POST);
+                header('Location: index.php?modulo=tiendas&accion=listar&msg=ok');
+                exit;
+            } elseif ($accion === 'editar' && $id) {
+                $tiendaModel->actualizar($id, $_POST);
+                header('Location: index.php?modulo=tiendas&accion=listar&msg=ok');
+                exit;
+            } elseif ($accion === 'eliminar' && $id) {
+                $tiendaModel->eliminar($id);
+                header('Location: index.php?modulo=tiendas&accion=listar&msg=ok');
+                exit;
+            }
+        } elseif ($modulo === 'titulos') {
+            if ($accion === 'crear') {
+                $tituloModel->crear($_POST);
+                header('Location: index.php?modulo=titulos&accion=listar&msg=ok');
+                exit;
+            } elseif ($accion === 'editar' && $id) {
+                $tituloModel->actualizar($id, $_POST);
+                header('Location: index.php?modulo=titulos&accion=listar&msg=ok');
+                exit;
+            } elseif ($accion === 'eliminar' && $id) {
+                $tituloModel->eliminar($id);
+                header('Location: index.php?modulo=titulos&accion=listar&msg=ok');
+                exit;
+            }
+        } elseif ($modulo === 'autores') {
+            if ($accion === 'crear') {
+                $autorModel->crear($_POST);
+                header('Location: index.php?modulo=autores&accion=listar&msg=ok');
+                exit;
+            } elseif ($accion === 'editar' && $id) {
+                $autorModel->actualizar($id, $_POST);
+                header('Location: index.php?modulo=autores&accion=listar&msg=ok');
+                exit;
+            } elseif ($accion === 'eliminar' && $id) {
+                $autorModel->eliminar($id);
+                header('Location: index.php?modulo=autores&accion=listar&msg=ok');
+                exit;
+            }
+        }
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
 
-<div class="container-fluid">
-    <h1 class="h3 mb-4 text-dark fw-bold">Panel de Control — BookManager</h1>
+include __DIR__ . '/includes/header.php';
 
-    <div class="row g-4">
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted text-uppercase small fw-bold mb-1">Tiendas Registradas</p>
-                        <h2 class="mb-0 fw-bold"><?= $totalTiendas ?></h2>
-                    </div>
-                    <a href="views/tiendas/index.php" class="btn btn-primary">
-                        Gestionar Tiendas <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
+if ($modulo === 'tiendas') {
+    if ($accion === 'crear') {
+        include __DIR__ . '/views/tiendas/crear.php';
+    } elseif ($accion === 'editar' && $id) {
+        $tienda = $tiendaModel->obtenerPorId($id);
+        include __DIR__ . '/views/tiendas/editar.php';
+    } elseif ($accion === 'eliminar' && $id) {
+        $tienda = $tiendaModel->obtenerPorId($id);
+        include __DIR__ . '/views/tiendas/eliminar.php';
+    } else {
+        $tiendas = $tiendaModel->obtenerTodos();
+        include __DIR__ . '/views/tiendas/listar.php';
+    }
+} elseif ($modulo === 'titulos') {
+    $publicadores = $tituloModel->obtenerPublicadores();
+    if ($accion === 'crear') {
+        include __DIR__ . '/views/titulos/crear.php';
+    } elseif ($accion === 'editar' && $id) {
+        $titulo = $tituloModel->obtenerPorId($id);
+        include __DIR__ . '/views/titulos/editar.php';
+    } elseif ($accion === 'eliminar' && $id) {
+        $titulo = $tituloModel->obtenerPorId($id);
+        include __DIR__ . '/views/titulos/eliminar.php';
+    } else {
+        $titulos = $tituloModel->obtenerTodos();
+        include __DIR__ . '/views/titulos/listar.php';
+    }
+} elseif ($modulo === 'autores') {
+    if ($accion === 'crear') {
+        include __DIR__ . '/views/autores/crear.php';
+    } elseif ($accion === 'editar' && $id) {
+        $autor = $autorModel->obtenerPorId($id);
+        include __DIR__ . '/views/autores/editar.php';
+    } elseif ($accion === 'eliminar' && $id) {
+        $autor = $autorModel->obtenerPorId($id);
+        include __DIR__ . '/views/autores/eliminar.php';
+    } else {
+        $autores = $autorModel->obtenerTodos();
+        include __DIR__ . '/views/autores/listar.php';
+    }
+} else {
+    $totalTiendas = count($tiendaModel->obtenerTodos());
+    $totalTitulos = count($tituloModel->obtenerTodos());
+    $totalAutores = count($autorModel->obtenerTodos());
+    include __DIR__ . '/views/dashboard.php';
+}
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted text-uppercase small fw-bold mb-1">Títulos en Catálogo</p>
-                        <h2 class="mb-0 fw-bold"><?= $totalTitulos ?></h2>
-                    </div>
-                    <a href="views/titulos/index.php" class="btn btn-success">
-                        Gestionar Títulos <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+include __DIR__ . '/includes/footer.php';

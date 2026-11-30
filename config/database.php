@@ -5,7 +5,7 @@ class Database
     private string $host = '127.0.0.1';
     private string $dbname = 'dblibreria';
     private string $username = 'root';
-    private string $password = '';
+    private string $password = 'Joan2026';
     private string $charset = 'utf8mb4';
     private ?PDO $conn = null;
 

@@ -1,40 +1,37 @@
-<?php
-$basePath = $basePath ?? '.';
-$paginaActual = $paginaActual ?? 'inicio';
-?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BookManager | Gestión de Librería</title>
+    <title>BookManager | Gestión de Librerías</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body { min-height: 100vh; background-color: #f8f9fa; }
-        .sidebar { min-width: 240px; max-width: 240px; min-height: 100vh; }
-    </style>
 </head>
-<body>
-<div class="d-flex">
-    <nav class="sidebar bg-dark text-white p-3 d-flex flex-column">
-        <a href="<?= $basePath ?>/index.php" class="text-white text-decoration-none fs-4 fw-bold mb-4">
-            <i class="bi bi-book-half me-2 text-warning"></i>BookManager
+<body class="bg-light">
+<div class="d-flex min-vh-100">
+    <nav class="bg-dark text-white p-3" style="width: 240px; flex-shrink: 0;">
+        <a href="index.php" class="d-flex align-items-center mb-4 text-white text-decoration-none fs-4 fw-bold">
+            <i class="bi bi-book-half text-warning me-2"></i> BookManager
         </a>
-        <ul class="nav nav-pills flex-column gap-1">
+        <ul class="nav nav-pills flex-column gap-2">
             <li class="nav-item">
-                <a href="<?= $basePath ?>/index.php" class="nav-link text-white <?= $paginaActual === 'inicio' ? 'active' : '' ?>">
-                    <i class="bi bi-speedometer2 me-2"></i>Inicio
+                <a href="index.php" class="nav-link text-white <?= ($modulo ?? 'dashboard') === 'dashboard' ? 'active' : '' ?>">
+                    <i class="bi bi-speedometer2 me-2"></i> Inicio
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?= $basePath ?>/views/tiendas/index.php" class="nav-link text-white <?= $paginaActual === 'tiendas' ? 'active' : '' ?>">
-                    <i class="bi bi-shop me-2"></i>Tiendas
+                <a href="index.php?modulo=tiendas&accion=listar" class="nav-link text-white <?= ($modulo ?? '') === 'tiendas' ? 'active' : '' ?>">
+                    <i class="bi bi-shop me-2"></i> Tiendas
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?= $basePath ?>/views/titulos/index.php" class="nav-link text-white <?= $paginaActual === 'titulos' ? 'active' : '' ?>">
-                    <i class="bi bi-journal-bookmark me-2"></i>Títulos (Libros)
+                <a href="index.php?modulo=titulos&accion=listar" class="nav-link text-white <?= ($modulo ?? '') === 'titulos' ? 'active' : '' ?>">
+                    <i class="bi bi-journal-bookmark me-2"></i> Títulos (Libros)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="index.php?modulo=autores&accion=listar" class="nav-link text-white <?= ($modulo ?? '') === 'autores' ? 'active' : '' ?>">
+                    <i class="bi bi-people me-2"></i> Autores
                 </a>
             </li>
         </ul>
